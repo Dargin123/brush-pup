@@ -11,7 +11,7 @@
 <body>
   <main class="game">
     <header class="top">
-      <h1>Brush Pup<span aria-hidden="true">✦</span></h1>
+      <h1>Brush Pup</h1>
       <div class="wallet">
         <output id="score" aria-label="На счету 0 pups" aria-live="off">0</output>
         <span aria-hidden="true">pups</span>
@@ -20,18 +20,8 @@
 
     <section class="scene" id="scene" aria-label="Улыбка бульдога">
       <img src="bulldog.png" alt="Бульдог с огромной улыбкой" width="516" height="410" draggable="false">
-      <div class="plaque-layer" id="plaque" aria-hidden="true"></div>
+      <canvas class="plaque-layer" id="plaque" aria-hidden="true"></canvas>
       <div id="finger" class="finger" aria-hidden="true" hidden></div>
-      <span class="complete" id="complete" aria-hidden="true" hidden>✦</span>
-    </section>
-
-    <section class="controls" aria-label="Чистка">
-      <div class="progress-label">
-        <label for="progress">Чистота зубов</label>
-        <span id="percent" aria-hidden="true">0%</span>
-      </div>
-      <progress id="progress" max="100" value="0" aria-valuetext="0%"></progress>
-      <p id="hint" role="status">Проведи пальцем по зубам</p>
     </section>
   </main>
 </body>
