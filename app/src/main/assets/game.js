@@ -3,15 +3,12 @@
 const scene = document.querySelector('#scene');
 const plaque = document.querySelector('#plaque');
 const finger = document.querySelector('#finger');
-const score = document.querySelector('#score');
-
-const portrait = { width: 516, height: 410 };
-const layer = { left: 123, top: 231, width: 241, height: 100 };
+const portrait = { width: 516, height: 1118 };
+const layer = { left: 127, top: 448, width: 251, height: 108 };
 const swipeThreshold = 5;
-const brushRadius = 13;
 const brushEdge = 3;
 const regrowDuration = 22000;
-const areaPerPup = 175;
+const areaPerBuck = 175;
 
 plaque.width = layer.width;
 plaque.height = layer.height;
@@ -22,14 +19,14 @@ plaque.style.height = `${layer.height / portrait.height * 100}%`;
 
 const context = plaque.getContext('2d');
 const teethEdge = new Path2D(
-  'M 135 251 Q 144 247 153 256 Q 161 251 170 262 Q 180 251 193 264 ' +
-  'Q 208 249 227 266 Q 245 245 263 267 Q 274 250 288 263 ' +
-  'Q 299 248 310 258 Q 319 247 330 253 Q 337 245 348 245 ' +
-  'C 350 257 344 267 337 275 C 333 281 330 288 322 296 ' +
-  'C 315 304 303 310 290 315 C 280 319 271 321 262 321 ' +
-  'Q 252 326 243 321 Q 232 327 224 322 Q 214 326 208 320 ' +
-  'Q 196 322 190 316 Q 177 317 171 309 C 158 306 150 289 144 279 ' +
-  'C 138 271 134 260 135 251 Z'
+  'M 138 464 Q 146 462 154 472 Q 161 467 174 480 Q 185 468 199 482 ' +
+  'Q 217 461 234 482 Q 252 461 269 482 Q 284 464 298 479 ' +
+  'Q 309 465 323 475 Q 334 464 344 469 Q 353 460 365 459 ' +
+  'C 365 476 359 489 349 496 C 346 507 340 514 331 519 ' +
+  'Q 325 529 312 529 Q 306 537 294 535 Q 284 542 274 538 ' +
+  'Q 264 544 253 539 Q 244 545 233 540 Q 224 544 215 539 ' +
+  'Q 204 542 196 536 Q 187 539 179 531 Q 166 532 162 521 ' +
+  'C 153 516 154 505 148 499 C 142 493 138 476 138 464 Z'
 );
 context.save();
 context.translate(-layer.left, -layer.top);
@@ -63,8 +60,7 @@ for (let index = 0; index < coverage.length; index++) {
 }
 
 let dirtyCoverage = fullCoverage;
-let earned = 0;
-let total = 0;
+let pendingBucks = 0;
 let active = null;
 let regrowFrame = null;
 let lastRegrow = 0;
@@ -116,6 +112,7 @@ function scrubSegment(from, to) {
   const dy = to.y - from.y;
   const lengthSquared = dx * dx + dy * dy;
   if (!lengthSquared || dirtyCoverage === 0) return;
+  const brushRadius = roomEconomy.brushRadius;
 
   const left = Math.max(0, Math.floor(Math.min(from.x, to.x) - brushRadius - layer.left));
   const right = Math.min(layer.width, Math.ceil(Math.max(from.x, to.x) + brushRadius - layer.left));
@@ -141,19 +138,18 @@ function scrubSegment(from, to) {
       const after = before - erased;
       thickness[index] = after;
       removed += erased * coverage[index];
-      // The same area awards more pups when it contains a thicker layer.
+      // The same area pays more when it contains a thicker layer.
       weightedRemoval += (before * before - after * after) * coverage[index];
     }
   }
 
   if (!removed) return;
   dirtyCoverage -= removed;
-  earned += weightedRemoval / areaPerPup;
-  const nextTotal = Math.floor(earned);
-  if (nextTotal !== total) {
-    total = nextTotal;
-    score.value = String(total);
-    score.setAttribute('aria-label', `На счету ${total} pups`);
+  pendingBucks += weightedRemoval * roomEconomy.rewardMultiplier / areaPerBuck;
+  const wholeBucks = Math.floor(pendingBucks);
+  if (wholeBucks > 0) {
+    pendingBucks -= wholeBucks;
+    roomEconomy.deposit(wholeBucks);
   }
 
   if (dirtyCoverage < fullCoverage * 0.006) startRegrowth();
@@ -161,8 +157,13 @@ function scrubSegment(from, to) {
 }
 
 scene.addEventListener('pointerdown', (event) => {
-  if (active || event.button !== 0 || !event.isPrimary) return;
+  if (active || turning || facing !== 'dog' || event.button !== 0 || !event.isPrimary) return;
   const point = pointerPosition(event);
+  const reach = 14;
+  if (point.x < layer.left - reach || point.x > layer.left + layer.width + reach
+      || point.y < layer.top - reach || point.y > layer.top + layer.height + reach) return;
+  // A swipe starting at the mouth belongs to brushing, even if it leaves the dog.
+  event.preventDefault();
   active = { id: event.pointerId, point, started: false };
   scene.setPointerCapture(event.pointerId);
   moveFinger(point);

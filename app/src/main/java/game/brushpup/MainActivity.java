@@ -13,7 +13,7 @@ import android.webkit.WebView;
 import android.widget.FrameLayout;
 
 public final class MainActivity extends Activity {
-    private static final int PAPER = Color.rgb(245, 242, 233);
+    private static final int ROOM = Color.rgb(37, 40, 32);
 
     @Override
     @SuppressLint("SetJavaScriptEnabled")
@@ -21,10 +21,11 @@ public final class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
 
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(PAPER);
+        root.setBackgroundColor(ROOM);
         WebView game = new WebView(this);
-        game.setBackgroundColor(PAPER);
+        game.setBackgroundColor(ROOM);
         game.getSettings().setJavaScriptEnabled(true);
+        game.getSettings().setDomStorageEnabled(true);
         game.getSettings().setAllowFileAccess(false);
         game.getSettings().setAllowContentAccess(false);
         root.addView(game, new FrameLayout.LayoutParams(
@@ -32,22 +33,19 @@ public final class MainActivity extends Activity {
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             getWindow().setDecorFitsSystemWindows(false);
-            getWindow().getInsetsController().setSystemBarsAppearance(
-                    WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-                            | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
-                    WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-                            | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+            WindowInsetsController bars = getWindow().getInsetsController();
+            bars.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            bars.hide(WindowInsets.Type.systemBars());
             root.setOnApplyWindowInsetsListener((view, insets) -> {
-                Insets safeArea = insets.getInsets(
-                        WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                Insets safeArea = insets.getInsets(WindowInsets.Type.displayCutout());
                 view.setPadding(safeArea.left, safeArea.top, safeArea.right, safeArea.bottom);
                 return insets;
             });
         } else {
-            getWindow().setStatusBarColor(PAPER);
-            getWindow().setNavigationBarColor(PAPER);
             getWindow().getDecorView().setSystemUiVisibility(
-                    View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+                    View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                            | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                            | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
         }
 
         setContentView(root);
