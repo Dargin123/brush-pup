@@ -9,7 +9,9 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
+import android.view.WindowManager;
 import android.webkit.WebView;
+import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 
 public final class MainActivity extends Activity {
@@ -33,13 +35,22 @@ public final class MainActivity extends Activity {
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             getWindow().setDecorFitsSystemWindows(false);
+            WindowManager.LayoutParams layout = getWindow().getAttributes();
+            layout.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
+            getWindow().setAttributes(layout);
             WindowInsetsController bars = getWindow().getInsetsController();
             bars.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
             bars.hide(WindowInsets.Type.systemBars());
             root.setOnApplyWindowInsetsListener((view, insets) -> {
-                Insets safeArea = insets.getInsets(WindowInsets.Type.displayCutout());
-                view.setPadding(safeArea.left, safeArea.top, safeArea.right, safeArea.bottom);
+                updateCutout(game, insets);
                 return insets;
+            });
+            game.setWebViewClient(new WebViewClient() {
+                @Override
+                public void onPageFinished(WebView view, String url) {
+                    WindowInsets insets = root.getRootWindowInsets();
+                    if (insets != null) updateCutout(view, insets);
+                }
             });
         } else {
             getWindow().getDecorView().setSystemUiVisibility(
@@ -50,5 +61,15 @@ public final class MainActivity extends Activity {
 
         setContentView(root);
         game.loadUrl("file:///android_asset/index.html");
+    }
+
+    private void updateCutout(WebView view, WindowInsets insets) {
+        Insets safeArea = insets.getInsets(WindowInsets.Type.displayCutout());
+        float density = view.getResources().getDisplayMetrics().density;
+        int top = (int) Math.ceil(safeArea.top / density);
+        int bottom = (int) Math.ceil(safeArea.bottom / density);
+        view.evaluateJavascript("document.documentElement.style.setProperty('--cutout-top','"
+                + top + "px');document.documentElement.style.setProperty('--cutout-bottom','"
+                + bottom + "px');", null);
     }
 }

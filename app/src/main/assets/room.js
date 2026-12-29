@@ -84,7 +84,7 @@ const products = [
     buy: () => { roomSave.fed = true; },
   },
   {
-    section: 'shop', name: 'Рассол', cost: 15, description: '+24% к шкале печени',
+    section: 'shop', name: 'Рассол', cost: 15, description: '+24 пункта к шкале печени',
     locked: () => roomSave.liver === 100,
     buy: () => { roomSave.liver = Math.min(100, roomSave.liver + 24); },
   },
