@@ -65,6 +65,7 @@ const roomSave = {
   tool: integer(saved.tool, 0, 0, tools.length - 1),
   paste: integer(saved.paste, saved.mint === true ? 1 : 0, 0, pasteMultipliers.length - 1),
   idle: integer(saved.idle, 0, 0, idleRates.length - 1),
+  royal: integer(saved.royal, 0, 0, 6),
   fed: saved.fed === true,
   dark: saved.dark === true,
   heatUntil: integer(saved.heatUntil, 0, 0, openedAt + 50000),
@@ -211,7 +212,24 @@ const shop = [
   },
 ];
 
-for (const [section, list] of [['upgrades', upgrades], ['shop', shop]]) {
+const royal = [
+  ['Трон', 180, 'Красный бархат и золотая спинка'],
+  ['Корона', 320, 'Корона для самой широкой улыбки'],
+  ['Золотая россыпь', 540, 'Монеты у лап бульдога'],
+  ['Перстни', 830, 'Золото на передних лапах'],
+  ['Браслеты', 1250, 'Толстые золотые цепи на запястьях'],
+  ['Мантия', 1850, 'Бархатный плащ с меховым воротником'],
+].map(([name, cost, description], index) => ({
+  name, cost, description, owned: () => roomSave.royal > index,
+  locked: () => roomSave.royal < index,
+  buy: () => {
+    roomSave.royal = index + 1;
+    announce(`Бульдог получил уровень роскоши ${roomSave.royal}`);
+  },
+}));
+const regalia = [...document.querySelectorAll('[data-regal]')];
+
+for (const [section, list] of [['upgrades', upgrades], ['shop', shop], ['royal', royal]]) {
   for (const product of list) {
     const row = document.createElement('article');
     row.className = 'product';
@@ -249,7 +267,8 @@ function updateHud() {
   document.querySelector('#spin-price').textContent = props.tokens ? `${props.tokens} жет.` : '$12';
   document.querySelector('#cash-prop').hidden = !props.casePrize;
 
-  for (const product of [...upgrades, ...shop]) {
+  for (const part of regalia) part.hidden = Number(part.dataset.regal) > roomSave.royal;
+  for (const product of [...upgrades, ...shop, ...royal]) {
     const owned = product.owned?.();
     product.button.textContent = owned ? 'Есть' : `$${product.cost}`;
     product.button.setAttribute('aria-label', `${product.name}, ${owned ? 'уже есть' : `$${product.cost}`}`);

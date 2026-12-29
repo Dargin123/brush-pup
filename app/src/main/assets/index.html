@@ -18,7 +18,21 @@
       <div class="wall-ring" id="wall-ring">
       <section class="wall dog-wall" id="dog-wall" aria-label="Стена с бульдогом">
         <div class="scene" id="scene">
-          <img src="bulldog-room.jpg" alt="Бульдог с огромной улыбкой" draggable="false">
+          <img class="dog-photo" src="bulldog-room.jpg" alt="Бульдог с огромной улыбкой" draggable="false">
+          <div class="regalia" aria-hidden="true">
+            <img class="regal throne" data-regal="1" src="props/throne.png" alt="" hidden>
+            <img class="dog-photo dog-silhouette" data-regal="1" src="bulldog-room.jpg" alt="" hidden>
+            <img class="regal crown" data-regal="2" src="props/crown.png" alt="" hidden>
+            <div class="royal-gold" data-regal="3" hidden>
+              <img src="props/gold.png" alt=""><img src="props/gold.png" alt=""><img src="props/gold.png" alt="">
+              <img src="props/gold.png" alt=""><img src="props/gold.png" alt=""><img src="props/gold.png" alt="">
+            </div>
+            <img class="regal signet signet-left" data-regal="4" src="props/ring.png" alt="" hidden>
+            <img class="regal signet signet-right" data-regal="4" src="props/ring.png" alt="" hidden>
+            <img class="regal bracelet bracelet-left" data-regal="5" src="props/bracelet.png" alt="" hidden>
+            <img class="regal bracelet bracelet-right" data-regal="5" src="props/bracelet.png" alt="" hidden>
+            <img class="regal cape" data-regal="6" src="props/cape.png" alt="" hidden>
+          </div>
           <canvas class="plaque-layer" id="plaque" aria-hidden="true"></canvas>
           <div class="finger" id="finger" aria-hidden="true" hidden></div>
           <button class="pet-button" type="button" data-action="pet" aria-label="Погладить бульдога"></button>
@@ -33,12 +47,12 @@
       <section class="wall beer-wall service-wall" id="service-wall" aria-label="Хозяйственная стена" inert>
         <div class="beer-floor" aria-hidden="true"></div>
         <div class="prop-board bathroom">
-          <button class="prop valve" type="button" data-action="valve" aria-pressed="false"><span aria-hidden="true">✣</span>Вентиль</button>
+          <button class="prop valve" type="button" data-action="valve" aria-pressed="false"><img src="props/valve.png" alt="">Вентиль</button>
           <button class="prop toilet" type="button" data-action="toilet"><img src="props/toilet.png" alt="">Туалет</button>
           <button class="prop roll" type="button" data-action="paper"><img src="props/paper.png" alt="">Бумага</button>
           <button class="prop bucket" type="button" data-action="bucket"><img src="props/bucket.png" alt="">Ведро</button>
           <button class="prop press" type="button" data-action="press"><img src="props/money-roll.png" alt="">Денежный станок</button>
-          <button class="prop vacuum" type="button" data-action="vacuum"><span aria-hidden="true"></span>Пылесос</button>
+          <button class="prop vacuum" type="button" data-action="vacuum"><img src="props/vacuum.png" alt="">Пылесос</button>
         </div>
       </section>
       <section class="wall beer-wall corner-wall" id="corner-wall" aria-label="Угол отдыха" inert>
@@ -46,7 +60,7 @@
         <div class="prop-board lounge">
           <button class="prop" type="button" data-action="record"><img src="props/record.png" alt="">Пластинка</button>
           <button class="prop" type="button" data-action="turntable"><img src="props/turntable.png" alt="">Проигрыватель</button>
-          <button class="prop" type="button" data-action="spinner"><img src="props/spinner.png" alt="">Спиннер</button>
+          <button class="prop spinner" type="button" data-action="spinner"><span class="spinner-frame"><img src="props/spinner.png" alt=""></span>Спиннер</button>
           <button class="prop" type="button" data-action="skate"><img src="props/skateboard.png" alt="">Скейт</button>
           <button class="prop bed" type="button" data-action="sleep"><img src="props/bed.png" alt="">Кровать</button>
         </div>
@@ -106,9 +120,11 @@
     <div class="tabs" role="tablist" aria-label="Разделы">
       <button type="button" id="upgrades-tab" role="tab" aria-selected="true" aria-controls="upgrades">Прокачка</button>
       <button type="button" id="shop-tab" role="tab" aria-selected="false" aria-controls="shop" tabindex="-1">Магазин</button>
+      <button type="button" id="royal-tab" role="tab" aria-selected="false" aria-controls="royal" tabindex="-1">Роскошь</button>
     </div>
     <section class="products" id="upgrades" role="tabpanel" aria-labelledby="upgrades-tab"></section>
     <section class="products" id="shop" role="tabpanel" aria-labelledby="shop-tab" hidden></section>
+    <section class="products" id="royal" role="tabpanel" aria-labelledby="royal-tab" hidden></section>
   </dialog>
 </body>
 </html>

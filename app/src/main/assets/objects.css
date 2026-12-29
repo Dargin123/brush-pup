@@ -146,64 +146,100 @@
   filter: drop-shadow(4px 6px 5px #16110c96);
 }
 
-.bathroom { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.bathroom .toilet { grid-column: span 2; }
-.bathroom .press { grid-column: span 2; }
-.bed { grid-column: 1 / -1; }
-.bed img { max-width: 195px; }
-
-.valve span {
-  display: grid;
-  place-items: center;
-  width: 62px;
-  max-width: 81%;
-  aspect-ratio: 1;
-  margin-bottom: 5px;
-  border: 5px ridge #8e543b;
-  border-radius: 50%;
-  color: #d29675;
-  background: #4b3b34;
-  font-size: 2rem;
-  transition: transform .25s;
+.bathroom, .lounge { display: block; inset-block: 0; }
+.bathroom .prop, .lounge .prop {
+  position: absolute;
+  left: var(--prop-x);
+  top: var(--prop-y);
+  width: var(--prop-w);
+  height: var(--prop-h);
+  max-height: none;
 }
-.valve[aria-pressed="true"] span { transform: rotate(65deg); }
 
-.vacuum span {
-  position: relative;
-  width: 69px;
-  max-width: 90%;
-  height: 40px;
-  margin-bottom: 7px;
-  border-radius: 16px 27px 12px 10px;
-  border: 2px solid #bb7966;
-  background: linear-gradient(160deg, #935748, #3e302b);
-  box-shadow: 0 5px 0 #26221d;
-}
-.vacuum span::before {
+.bathroom::before {
   content: "";
   position: absolute;
-  right: 12px;
-  bottom: 76%;
-  width: 34px;
-  height: 23px;
-  border: 5px solid #25251e;
+  left: 17%;
+  top: 31%;
+  width: 26%;
+  height: 30%;
+  border: 8px solid #74695b;
+  border-right-width: 6px;
   border-bottom: 0;
-  border-left: 0;
-  border-radius: 0 20px 0 0;
-  transform: rotate(-20deg);
-  transform-origin: right bottom;
+  border-radius: 14px 14px 0 0;
+  filter: drop-shadow(3px 4px 3px #201c18);
 }
-.vacuum span::after {
+
+.bathroom .valve { --prop-x: 4%; --prop-y: 26%; --prop-w: 24%; --prop-h: 17%; }
+.bathroom .roll { --prop-x: 38%; --prop-y: 39%; --prop-w: 23%; --prop-h: 14%; }
+.bathroom .press { --prop-x: 70%; --prop-y: 31%; --prop-w: 28%; --prop-h: 26%; }
+.bathroom .toilet { --prop-x: 27%; --prop-y: 54%; --prop-w: 39%; --prop-h: 29%; }
+.bathroom .bucket { --prop-x: 1%; --prop-y: 69%; --prop-w: 25%; --prop-h: 16%; }
+.bathroom .vacuum { --prop-x: 65%; --prop-y: 66%; --prop-w: 35%; --prop-h: 21%; }
+.valve img { transition: transform .25s; }
+.valve[aria-pressed="true"] img { transform: rotate(65deg); }
+
+.lounge::before {
   content: "";
   position: absolute;
-  left: 7px;
-  bottom: -7px;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: #22231d;
-  box-shadow: 32px 0 #22231d;
+  left: 4%;
+  right: 4%;
+  top: 48%;
+  height: 21%;
+  border-top: 12px solid #9a6f45;
+  border-inline: 8px solid #5b3e2a;
+  background: linear-gradient(#38271942, transparent);
+  box-shadow: 0 -3px 0 #a1815d, 3px 0 6px #211c1670;
 }
+
+.lounge [data-action="record"] { --prop-x: 3%; --prop-y: 29%; --prop-w: 29%; --prop-h: 23%; }
+.lounge [data-action="turntable"] { --prop-x: 33%; --prop-y: 25%; --prop-w: 34%; --prop-h: 27%; }
+.lounge .spinner { --prop-x: 69%; --prop-y: 34%; --prop-w: 29%; --prop-h: 18%; overflow: visible; }
+.lounge [data-action="skate"] { --prop-x: 55%; --prop-y: 65%; --prop-w: 44%; --prop-h: 20%; }
+.lounge .bed { --prop-x: 1%; --prop-y: 56%; --prop-w: 55%; --prop-h: 31%; }
+.bed img { max-width: 210px; }
+
+.spinner-frame {
+  display: block;
+  width: min(94%, 84px);
+  aspect-ratio: 298 / 273;
+  flex: none;
+  pointer-events: none;
+}
+.spinner:active { scale: 1; }
+.spinner .spinner-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  transform-origin: 50% 60.8%;
+}
+
+.regalia, .royal-gold { position: absolute; inset: 0; pointer-events: none; }
+.regal { position: absolute; height: auto; filter: drop-shadow(2px 3px 3px #100b08a0); }
+.throne { z-index: 1; width: 88%; height: 73%; left: 3%; top: 8%; object-fit: fill; filter: brightness(1.18) saturate(1.12); }
+.dog-silhouette {
+  z-index: 2;
+  clip-path: polygon(6% 25%, 9% 23%, 18% 21%, 24% 20%, 31% 18.5%, 38% 20%, 51% 19.8%, 62% 20%, 68% 19%, 76% 21%, 86% 22%, 94% 24%, 95% 28%, 92% 32%, 90% 35%, 87% 35%, 83% 33%, 84% 38%, 86% 41%, 87% 43%, 92% 46%, 94% 51%, 92% 57%, 88% 60%, 87% 64%, 89% 67%, 86% 68%, 82% 67%, 83% 71%, 86% 73%, 82% 74%, 76% 74%, 71% 73%, 69% 71%, 69% 67%, 66% 66%, 61% 68%, 40% 68%, 34% 67%, 31% 69%, 31% 73%, 27% 74%, 17% 74%, 14% 73%, 15% 71%, 19% 68%, 19% 67%, 15% 68%, 10% 67%, 10% 65%, 13% 62%, 9% 57%, 8% 52%, 8% 47%, 12% 44%, 15% 41%, 16% 36%, 16% 32%, 12% 34%, 10% 34%, 10% 32%, 8% 30%, 6% 28%);
+}
+.crown { z-index: 5; width: 35%; left: 33%; top: 10.5%; rotate: -7deg; }
+.royal-gold { z-index: 3; }
+.royal-gold img { position: absolute; width: 11%; top: 75%; transform: scaleY(.55); }
+.royal-gold img:nth-child(1) { left: 9%; rotate: -38deg; }
+.royal-gold img:nth-child(2) { left: 19%; top: 77%; rotate: 24deg; }
+.royal-gold img:nth-child(3) { left: 28%; top: 75.5%; rotate: -17deg; }
+.royal-gold img:nth-child(4) { right: 28%; top: 76%; rotate: 17deg; }
+.royal-gold img:nth-child(5) { right: 18%; top: 77.5%; rotate: -24deg; }
+.royal-gold img:nth-child(6) { right: 9%; rotate: 30deg; }
+.signet { z-index: 5; width: 6%; top: 71%; }
+.signet-left { left: 20.5%; rotate: -16deg; }
+.signet-right { right: 18.5%; rotate: 16deg; }
+.bracelet { z-index: 5; width: 12%; top: 69%; transform: scaleY(.5); }
+.bracelet-left { left: 17%; rotate: -13deg; }
+.bracelet-right { right: 15.4%; rotate: 13deg; }
+.cape { z-index: 4; width: 84%; left: 8%; top: 48%; height: 21%; object-fit: fill; }
+.plaque-layer { z-index: 6; }
+.finger, .pet-button { z-index: 7; }
 
 .casino-wall {
   background:

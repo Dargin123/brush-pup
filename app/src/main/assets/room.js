@@ -76,6 +76,7 @@ wallNav.addEventListener('click', (event) => {
 
 let turnSwipe = null;
 let suppressWallClick = false;
+const turnThreshold = () => Math.min(53, walls.clientWidth * .135);
 walls.addEventListener('pointerdown', (event) => {
   if (event.defaultPrevented || turning || !event.isPrimary || event.button !== 0) return;
   suppressWallClick = false;
@@ -89,7 +90,7 @@ window.addEventListener('pointermove', (event) => {
   if (event.pointerId !== turnSwipe?.id) return;
   const dx = event.clientX - turnSwipe.x;
   const dy = event.clientY - turnSwipe.y;
-  if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+  if (!suppressWallClick && Math.abs(dx) > turnThreshold() * .75 && Math.abs(dx) > Math.abs(dy) * 1.25) {
     suppressWallClick = true;
     walls.setPointerCapture(event.pointerId);
   }
@@ -99,10 +100,10 @@ window.addEventListener('pointerup', (event) => {
   if (event.pointerId !== turnSwipe?.id) return;
   const dx = event.clientX - turnSwipe.x;
   const dy = event.clientY - turnSwipe.y;
-  if (Math.abs(dx) > 54 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+  if (Math.abs(dx) > turnThreshold() && Math.abs(dx) > Math.abs(dy) * 1.25) {
     suppressWallClick = true;
     rotateRoom(dx > 0 ? 1 : -1);
-  } else if (turnSwipe.control && Math.hypot(dx, dy) < 10
+  } else if (!suppressWallClick && turnSwipe.control && Math.hypot(dx, dy) < 10
       && event.target.closest('button[data-action]') === turnSwipe.control) {
     turnSwipe.control.click();
     suppressWallClick = true;
@@ -192,7 +193,8 @@ for (const tab of tabs) {
   tab.addEventListener('keydown', (event) => {
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     event.preventDefault();
-    const other = tabs.find((candidate) => candidate !== tab);
+    const step = event.key === 'ArrowRight' ? 1 : -1;
+    const other = tabs[(tabs.indexOf(tab) + step + tabs.length) % tabs.length];
     selectTab(other);
     other.focus();
   });

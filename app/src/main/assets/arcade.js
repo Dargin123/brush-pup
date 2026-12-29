@@ -5,12 +5,114 @@ const spin = document.querySelector('.spin');
 const reels = [...document.querySelectorAll('.reels span')];
 const valve = document.querySelector('[data-action="valve"]');
 const skateboard = document.querySelector('[data-action="skate"]');
+const spinnerButton = document.querySelector('[data-action="spinner"]');
+const spinnerFrame = spinnerButton.querySelector('.spinner-frame');
+const spinnerRotor = spinnerFrame.querySelector('img');
 const symbols = [
   { sign: '7', weight: 32 }, { sign: '$', weight: 29 },
   { sign: '✦', weight: 23 }, { sign: '♦', weight: 16 },
 ];
 let skateWindow = null;
 let petTime = 0;
+let rotorAngle = 0;
+let rotorMotion = null;
+let spinnerDrag = null;
+let handledSpinnerAt = -Infinity;
+
+function paintRotor() {
+  spinnerRotor.style.transform = `rotate(${rotorAngle}deg)`;
+}
+
+function stopRotor() {
+  if (!rotorMotion) return;
+  const { animation, start, travel } = rotorMotion;
+  rotorAngle = start + travel * (animation.effect.getComputedTiming().progress ?? 0);
+  animation.cancel();
+  rotorMotion = null;
+  paintRotor();
+}
+
+function flingRotor(travel) {
+  stopRotor();
+  if (reduceMotion.matches) return;
+  const start = rotorAngle;
+  const animation = spinnerRotor.animate([
+    { transform: `rotate(${start}deg)` },
+    { transform: `rotate(${start + travel}deg)` },
+  ], { duration: Math.min(1400, 670 + Math.abs(travel) * .65), easing: 'cubic-bezier(.12,.6,.23,1)', fill: 'both' });
+  rotorMotion = { animation, start, travel };
+  animation.onfinish = () => {
+    if (rotorMotion?.animation !== animation) return;
+    rotorAngle = (start + travel) % 360;
+    paintRotor();
+    animation.cancel();
+    rotorMotion = null;
+  };
+}
+
+function spinnerLuck() {
+  const now = Date.now();
+  if (now < props.spinUntil) return;
+  props.spinUntil = now + 14000;
+  const luck = Math.random();
+  if (luck < .22) {
+    props.caps++;
+    announce('Из-под спиннера вылетела крышка');
+  } else if (luck < .45) {
+    roomSave.heatUntil = now + 25000;
+    announce('От спиннера почему-то ускорилась чистка');
+  } else announce('Спиннер выполнил свою единственную функцию');
+}
+
+spinnerButton.addEventListener('pointerdown', (event) => {
+  if (turning || !event.isPrimary || event.button !== 0 || spinnerDrag) return;
+  event.preventDefault();
+  stopRotor();
+  const box = spinnerFrame.getBoundingClientRect();
+  const x = box.left + box.width / 2;
+  const y = box.top + box.height * .608;
+  spinnerDrag = {
+    id: event.pointerId, x, y, startX: event.clientX, startY: event.clientY,
+    ray: Math.atan2(event.clientY - y, event.clientX - x), arc: 0,
+  };
+  spinnerButton.setPointerCapture(event.pointerId);
+});
+
+spinnerButton.addEventListener('pointermove', (event) => {
+  if (event.pointerId !== spinnerDrag?.id) return;
+  const dx = event.clientX - spinnerDrag.x;
+  const dy = event.clientY - spinnerDrag.y;
+  if (Math.hypot(dx, dy) < 11) return;
+  const next = Math.atan2(dy, dx);
+  const difference = Math.atan2(Math.sin(next - spinnerDrag.ray), Math.cos(next - spinnerDrag.ray));
+  const degrees = difference * 180 / Math.PI;
+  spinnerDrag.ray = next;
+  spinnerDrag.arc += degrees;
+  rotorAngle += degrees;
+  paintRotor();
+});
+
+function releaseSpinner(event) {
+  if (event.pointerId !== spinnerDrag?.id) return;
+  const gesture = spinnerDrag;
+  spinnerDrag = null;
+  if (event.type !== 'pointerup') return;
+  handledSpinnerAt = performance.now();
+  const dx = event.clientX - gesture.startX;
+  const dy = event.clientY - gesture.startY;
+  if (Math.hypot(dx, dy) < 8 && Math.abs(gesture.arc) < 10) {
+    flingRotor(490);
+  } else {
+    const tangent = (gesture.startX - gesture.x) * dy - (gesture.startY - gesture.y) * dx;
+    const sign = Math.sign(Math.abs(gesture.arc) > 12 ? gesture.arc : tangent || dx || dy) || 1;
+    flingRotor(sign * Math.min(1080, 235 + Math.abs(gesture.arc) * 2 + Math.hypot(dx, dy) * 4));
+  }
+  spinnerLuck();
+  updateHud();
+  saveRoom();
+}
+spinnerButton.addEventListener('pointerup', releaseSpinner);
+spinnerButton.addEventListener('pointercancel', releaseSpinner);
 
 function spinCasino() {
   if (spin.disabled || (!props.tokens && roomSave.balance < 12)) {
@@ -116,19 +218,8 @@ const actions = {
     announce(props.playing ? 'Игла поймала ритм для кикфлипа' : 'Игла поднялась с пластинки');
   },
   spinner() {
-    const now = Date.now();
-    if (now < props.spinUntil) return;
-    props.spinUntil = now + 14000;
-    const spinner = document.querySelector('[data-action="spinner"] img');
-    if (!reduceMotion.matches) spinner.animate([{ rotate: '0deg' }, { rotate: '720deg' }], 570);
-    const luck = Math.random();
-    if (luck < .22) {
-      props.caps++;
-      announce('Из-под спиннера вылетела крышка');
-    } else if (luck < .45) {
-      roomSave.heatUntil = now + 25000;
-      announce('От спиннера почему-то ускорилась чистка');
-    } else announce('Спиннер выполнил свою единственную функцию');
+    flingRotor(490);
+    spinnerLuck();
   },
   skate() {
     if (props.valve || props.wetUntil > Date.now()) return announce('Колёса опять уехали в лужу');
@@ -198,7 +289,8 @@ valve.setAttribute('aria-pressed', String(props.valve));
 for (const button of document.querySelectorAll('[data-action]')) {
   const action = actions[button.dataset.action];
   if (!action) continue;
-  button.addEventListener('click', () => {
+  button.addEventListener('click', (event) => {
+    if (button === spinnerButton && event.detail && performance.now() - handledSpinnerAt < 500) return;
     settleIdle();
     action();
     updateHud();
