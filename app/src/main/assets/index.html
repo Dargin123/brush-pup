@@ -6,31 +6,67 @@
   <meta name="theme-color" content="#252820">
   <title>Brush Pup</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="objects.css">
+  <script src="economy.js" defer></script>
   <script src="room.js" defer></script>
+  <script src="arcade.js" defer></script>
   <script src="game.js" defer></script>
 </head>
 <body>
   <main class="room">
     <div class="walls" id="walls">
+      <div class="wall-ring" id="wall-ring">
       <section class="wall dog-wall" id="dog-wall" aria-label="Стена с бульдогом">
         <div class="scene" id="scene">
           <img src="bulldog-room.jpg" alt="Бульдог с огромной улыбкой" draggable="false">
           <canvas class="plaque-layer" id="plaque" aria-hidden="true"></canvas>
           <div class="finger" id="finger" aria-hidden="true" hidden></div>
+          <button class="pet-button" type="button" data-action="pet" aria-label="Погладить бульдога"></button>
         </div>
       </section>
 
-      <section class="wall beer-wall" id="beer-wall" aria-label="Стена со стеллажом пива" hidden inert>
+      <section class="wall beer-wall" id="beer-wall" aria-label="Стена со стеллажом" inert>
         <div class="beer-floor" aria-hidden="true"></div>
-        <div class="shelf" id="shelf" aria-label="Пивные бутылки"></div>
+        <div class="shelf" id="shelf" aria-label="Напитки"></div>
       </section>
 
-      <section class="wall beer-wall service-wall" id="service-wall" aria-label="Хозяйственная стена" hidden inert>
+      <section class="wall beer-wall service-wall" id="service-wall" aria-label="Хозяйственная стена" inert>
         <div class="beer-floor" aria-hidden="true"></div>
+        <div class="prop-board bathroom">
+          <button class="prop valve" type="button" data-action="valve" aria-pressed="false"><span aria-hidden="true">✣</span>Вентиль</button>
+          <button class="prop toilet" type="button" data-action="toilet"><img src="props/toilet.png" alt="">Туалет</button>
+          <button class="prop roll" type="button" data-action="paper"><img src="props/paper.png" alt="">Бумага</button>
+          <button class="prop bucket" type="button" data-action="bucket"><img src="props/bucket.png" alt="">Ведро</button>
+          <button class="prop press" type="button" data-action="press"><img src="props/money-roll.png" alt="">Денежный станок</button>
+          <button class="prop vacuum" type="button" data-action="vacuum"><span aria-hidden="true"></span>Пылесос</button>
+        </div>
       </section>
-      <section class="wall beer-wall corner-wall" id="corner-wall" aria-label="Дальний угол комнаты" hidden inert>
+      <section class="wall beer-wall corner-wall" id="corner-wall" aria-label="Угол отдыха" inert>
         <div class="beer-floor" aria-hidden="true"></div>
+        <div class="prop-board lounge">
+          <button class="prop" type="button" data-action="record"><img src="props/record.png" alt="">Пластинка</button>
+          <button class="prop" type="button" data-action="turntable"><img src="props/turntable.png" alt="">Проигрыватель</button>
+          <button class="prop" type="button" data-action="spinner"><img src="props/spinner.png" alt="">Спиннер</button>
+          <button class="prop" type="button" data-action="skate"><img src="props/skateboard.png" alt="">Скейт</button>
+          <button class="prop bed" type="button" data-action="sleep"><img src="props/bed.png" alt="">Кровать</button>
+        </div>
       </section>
+      <section class="wall beer-wall casino-wall" id="casino-wall" aria-label="Казино крокодила" inert>
+        <div class="beer-floor" aria-hidden="true"></div>
+        <div class="casino-board">
+          <div class="casino-machine">
+            <h2>Рулетка</h2>
+            <div class="reels" aria-label="Три барабана"><span>♦</span><span>7</span><span>$</span></div>
+            <button type="button" class="spin" data-action="spin">Крутить <span id="spin-price">$12</span></button>
+          </div>
+          <div class="casino-props">
+            <button class="prop" type="button" data-action="croc"><img src="props/croc.png" alt="">Крокодил</button>
+            <button class="prop" type="button" data-action="case"><img src="props/case.png" alt="">Чемодан</button>
+            <button class="prop" type="button" data-action="cash" id="cash-prop" hidden><img src="props/cash.png" alt="">Баксы</button>
+          </div>
+        </div>
+      </section>
+      </div>
     </div>
 
     <header class="hud">
@@ -44,6 +80,7 @@
         <output id="score" aria-label="На счету 0 баксов" aria-live="off">0</output>
       </div>
     </header>
+    <button class="light-switch" type="button" id="light-switch" aria-label="Свет в комнате" aria-pressed="true"><span aria-hidden="true"></span></button>
 
     <p class="feedback" id="feedback" role="status" hidden></p>
 
@@ -52,6 +89,7 @@
       <button type="button" data-wall="beer" aria-label="Пиво"></button>
       <button type="button" data-wall="service" aria-label="Хозяйственная стена"></button>
       <button type="button" data-wall="corner" aria-label="Дальний угол"></button>
+      <button type="button" data-wall="casino" aria-label="Казино"></button>
     </nav>
 
     <button class="tube" id="tube" type="button" aria-label="Открыть прокачку и магазин" aria-haspopup="dialog">

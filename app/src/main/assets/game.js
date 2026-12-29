@@ -7,8 +7,9 @@ const portrait = { width: 516, height: 1118 };
 const layer = { left: 127, top: 448, width: 251, height: 108 };
 const swipeThreshold = 5;
 const brushEdge = 3;
-const regrowDuration = 22000;
-const areaPerBuck = 175;
+const grimeTime = 11500;
+const startingLayer = 1.2;
+const areaPerBuck = 245;
 
 plaque.width = layer.width;
 plaque.height = layer.height;
@@ -36,6 +37,7 @@ const mask = context.getImageData(0, 0, layer.width, layer.height).data;
 const grime = context.createImageData(layer.width, layer.height);
 const coverage = new Float32Array(layer.width * layer.height);
 const thickness = new Float32Array(coverage.length);
+const texture = new Float32Array(coverage.length);
 const toothCells = [];
 let fullCoverage = 0;
 
@@ -45,7 +47,7 @@ for (let index = 0; index < coverage.length; index++) {
   if (!edge) continue;
 
   coverage[index] = edge;
-  thickness[index] = 1;
+  thickness[index] = startingLayer;
   toothCells.push(index);
   fullCoverage += edge;
 
@@ -53,21 +55,24 @@ for (let index = 0; index < coverage.length; index++) {
   const y = Math.floor(index / layer.width);
   const grain = (x * 29 + y * 61 + x * y * 11) % 17 - 8;
   const mottling = Math.sin(x / 12 + y / 16) * 7 + Math.sin(y / 5 + x / 21) * 4;
-  const tone = grain + mottling;
-  grime.data[pixel] = 210 + tone;
-  grime.data[pixel + 1] = 158 + tone;
-  grime.data[pixel + 2] = 78 + tone;
+  texture[index] = grain + mottling;
 }
 
-let dirtyCoverage = fullCoverage;
+let dirtyCoverage = fullCoverage * startingLayer;
 let pendingBucks = 0;
 let active = null;
-let regrowFrame = null;
-let lastRegrow = 0;
+let lastRegrow = performance.now();
 
 function renderGrime() {
   for (const index of toothCells) {
-    grime.data[index * 4 + 3] = 232 * coverage[index] * thickness[index];
+    const pixel = index * 4;
+    const amount = thickness[index];
+    const dark = Math.max(0, amount - 1) * 28;
+    const tone = texture[index];
+    grime.data[pixel] = 214 + tone - dark;
+    grime.data[pixel + 1] = 166 + tone - dark;
+    grime.data[pixel + 2] = 86 + tone - dark * .8;
+    grime.data[pixel + 3] = Math.min(244, 208 * amount) * coverage[index];
   }
   context.putImageData(grime, 0, 0);
 }
@@ -85,26 +90,27 @@ function moveFinger(point) {
   finger.style.top = `${point.y / portrait.height * 100}%`;
 }
 
-function regrow(now) {
-  const growth = Math.max(0, now - lastRegrow) / regrowDuration;
-  if (growth > 0) {
-    lastRegrow = now;
-    dirtyCoverage = 0;
-    for (const index of toothCells) {
-      thickness[index] = Math.min(1, thickness[index] + growth);
-      dirtyCoverage += thickness[index] * coverage[index];
-    }
-    renderGrime();
+function regrow() {
+  const now = performance.now();
+  const growth = Math.max(0, now - lastRegrow) * roomEconomy.grimeGrowth / grimeTime;
+  if (!growth) return;
+  lastRegrow = now;
+  const limit = roomEconomy.grimeLimit;
+  let added = 0;
+  for (const index of toothCells) {
+    const previous = thickness[index];
+    if (previous >= limit) continue;
+    thickness[index] = Math.min(limit, previous + growth);
+    added += (thickness[index] - previous) * coverage[index];
   }
-
-  regrowFrame = dirtyCoverage < fullCoverage ? requestAnimationFrame(regrow) : null;
+  dirtyCoverage += added;
+  if (added && facing === 'dog') renderGrime();
 }
 
 function startRegrowth() {
   thickness.fill(0);
   dirtyCoverage = 0;
-  lastRegrow = performance.now() + 400;
-  if (regrowFrame === null) regrowFrame = requestAnimationFrame(regrow);
+  lastRegrow = performance.now() + 650;
 }
 
 function scrubSegment(from, to) {
@@ -113,6 +119,7 @@ function scrubSegment(from, to) {
   const lengthSquared = dx * dx + dy * dy;
   if (!lengthSquared || dirtyCoverage === 0) return;
   const brushRadius = roomEconomy.brushRadius;
+  const brushPower = roomEconomy.brushPower;
 
   const left = Math.max(0, Math.floor(Math.min(from.x, to.x) - brushRadius - layer.left));
   const right = Math.min(layer.width, Math.ceil(Math.max(from.x, to.x) + brushRadius - layer.left));
@@ -134,7 +141,7 @@ function scrubSegment(from, to) {
       const distance = Math.hypot(relativeX - along * dx, relativeY - along * dy);
       if (distance >= brushRadius) continue;
 
-      const erased = Math.min(before, (brushRadius - distance) / brushEdge);
+      const erased = Math.min(before, Math.min(1, (brushRadius - distance) / brushEdge) * brushPower);
       const after = before - erased;
       thickness[index] = after;
       removed += erased * coverage[index];
@@ -192,3 +199,5 @@ scene.addEventListener('pointercancel', endSwipe);
 scene.addEventListener('lostpointercapture', endSwipe);
 
 renderGrime();
+setInterval(regrow, 135);
+walls.addEventListener('wallchange', () => { if (facing === 'dog') renderGrime(); });

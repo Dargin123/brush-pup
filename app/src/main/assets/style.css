@@ -214,44 +214,6 @@ h1 {
 .bottle:active { scale: .92; }
 .bottle:disabled { opacity: 0; cursor: default; }
 
-.bottle-glass {
-  position: relative;
-  display: grid;
-  place-items: end center;
-  width: 89%;
-  max-width: 61px;
-  height: 100%;
-  background: linear-gradient(90deg, #271d12, #392819 16%, #805936 28%, #45301b 35%, #512f18 69%, #2b1c12 90%);
-  clip-path: polygon(37% 1%, 64% 1%, 64% 7%, 61% 8%, 62% 30%, 71% 37%, 91% 47%, 94% 95%, 89% 99%, 11% 99%, 6% 95%, 9% 47%, 29% 37%, 38% 30%, 39% 8%, 37% 7%);
-}
-
-.bottle-glass::before {
-  content: "";
-  position: absolute;
-  inset: 0 30% auto;
-  height: 8%;
-  background: linear-gradient(180deg, #e1bc6c, #8e6337);
-}
-
-.bottle-label {
-  display: grid;
-  place-items: center;
-  width: 85%;
-  height: 33%;
-  margin-bottom: 28%;
-  border-block: 2px solid #a68a54;
-  background: linear-gradient(90deg, #ae8e5f, #dfc590 35%, #c0a376);
-  color: #554330;
-  font-family: Georgia, serif;
-  font-size: clamp(.56rem, 2.7vw, .75rem);
-  font-weight: bold;
-}
-
-.bottle:nth-child(even) .bottle-label {
-  color: #f3e5b3;
-  background: linear-gradient(90deg, #4a4b33, #777959 38%, #4f5139);
-}
-
 .wall-nav {
   position: absolute;
   z-index: 2;
