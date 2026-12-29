@@ -13,8 +13,8 @@
     <header class="top">
       <h1>Brush Pup<span aria-hidden="true">✦</span></h1>
       <div class="wallet">
-        <output id="score" aria-label="Счёт в pups" aria-live="off">0</output>
-        <span>pups</span>
+        <output id="score" aria-label="На счету 0 pups" aria-live="off">0</output>
+        <span aria-hidden="true">pups</span>
       </div>
     </header>
 
@@ -30,7 +30,7 @@
         <label for="progress">Чистота зубов</label>
         <span id="percent" aria-hidden="true">0%</span>
       </div>
-      <progress id="progress" max="100" value="0"></progress>
+      <progress id="progress" max="100" value="0" aria-valuetext="0%"></progress>
       <p id="hint" role="status">Проведи пальцем по зубам</p>
     </section>
   </main>

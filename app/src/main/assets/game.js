@@ -48,7 +48,9 @@ function position(event) {
 function renderProgress() {
   const value = Math.floor(clean / spots.length * 100);
   score.value = String(total);
+  score.setAttribute('aria-label', `На счету ${total} pups`);
   progress.value = value;
+  progress.setAttribute('aria-valuetext', `${value}%`);
   percent.textContent = `${value}%`;
 }
 
