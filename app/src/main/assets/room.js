@@ -102,7 +102,7 @@ window.addEventListener('pointerup', (event) => {
   const dy = event.clientY - turnSwipe.y;
   if (Math.abs(dx) > turnThreshold() && Math.abs(dx) > Math.abs(dy) * 1.25) {
     suppressWallClick = true;
-    rotateRoom(dx > 0 ? 1 : -1);
+    rotateRoom(dx < 0 ? 1 : -1);
   } else if (!suppressWallClick && turnSwipe.control && Math.hypot(dx, dy) < 10
       && event.target.closest('button[data-action]') === turnSwipe.control) {
     turnSwipe.control.click();
