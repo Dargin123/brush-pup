@@ -4,9 +4,9 @@
 
 ## Скриншоты
 
-| Бульдог с украшениями | Поворот к стеллажу |
+| Бульдог в новой мантии | Поворот к стеллажу |
 | :---: | :---: |
-| <img src="docs/screenshots/bulldog.png" alt="Бульдог в короне и мантии на троне" width="230"> | <img src="docs/screenshots/room.png" alt="Две соседние стены комнаты во время поворота к стеллажу" width="230"> |
+| <img src="docs/screenshots/bulldog-mantle.png" alt="Бульдог на троне в короне и новой мантии" width="230"> | <img src="docs/screenshots/room.png" alt="Две соседние стены комнаты во время поворота к стеллажу" width="230"> |
 | **Казино крокодила** | **Магазин** |
 | <img src="docs/screenshots/casino.png" alt="Рулетка с тремя барабанами, крокодил и чемодан" width="230"> | <img src="docs/screenshots/shop.png" alt="Открытый магазин с пастами, кормом и другими покупками" width="230"> |
 

@@ -237,7 +237,7 @@
 .bracelet { z-index: 5; width: 12%; top: 69%; transform: scaleY(.5); }
 .bracelet-left { left: 17%; rotate: -13deg; }
 .bracelet-right { right: 15.4%; rotate: 13deg; }
-.cape { z-index: 4; width: 89%; left: 5.5%; top: 51.3%; height: 17.6%; object-fit: fill; }
+.cape { z-index: 4; width: 92%; left: 4%; top: 51.2%; height: 17.8%; object-fit: fill; }
 .plaque-layer { z-index: 6; }
 .finger, .pet-button { z-index: 7; }
 
